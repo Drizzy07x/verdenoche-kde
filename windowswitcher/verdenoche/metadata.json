@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Drizzy_07"
+            }
+        ],
+        "Description": "Window switcher with rounded cards and a green highlight, made for VerdeNoche / VerdeDía",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "verdenoche",
+        "License": "GPL-2.0-or-later",
+        "Name": "VerdeNoche",
+        "Version": "1.1",
+        "Website": "https://github.com/Drizzy07x/verdenoche-kde"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

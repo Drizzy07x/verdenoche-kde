@@ -12,6 +12,8 @@
 - [x] Own Plasma controls: pill switches, thin sliders with a round handle, radio buttons and check marks
 - [x] Rounded green highlight for list and menu items (Kickoff, tray, clipboard)
 - [x] Rounded tooltips with the green border
+- [x] Icon theme with two-tone green folders (based on Breeze)
+- [x] Own Alt+Tab window switcher
 - [ ] Publish on the KDE Store (store.kde.org)
 - [ ] Kvantum: follow the automatic day/night switch
 

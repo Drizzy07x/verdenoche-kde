@@ -9,9 +9,11 @@ for v in VerdeNoche VerdeDia; do
            "$D/plasma/desktoptheme/$v" "$D/aurorae/themes/$v" "$D/wallpapers/$v" \
            "$C/Kvantum/$v"
 done
-rm -rf "$D/wallpapers/Verde" "$D/icons/VerdeNoche-cursors" "$HOME/.icons/VerdeNoche-cursors" \
+rm -rf "$D/wallpapers/Verde" "$D/icons/VerdeNoche-cursors" "$D/icons/VerdeNoche" "$D/icons/VerdeDia" \
+       "$D/kwin/tabbox/verdenoche" "$HOME/.icons/VerdeNoche-cursors" \
        "$D/plasma/look-and-feel/org.verdenoche.desktop" \
        "$D/plasma/look-and-feel/org.verdedia.desktop"
+[[ "$(kreadconfig6 --file kwinrc --group TabBox --key LayoutName)" == verdenoche ]] && kwriteconfig6 --file kwinrc --group TabBox --key LayoutName --delete
 echo "Removed VerdeNoche / VerdeDía from $D"
 if [[ -d /usr/share/sddm/themes/verdenoche ]]; then
     echo "The SDDM theme is still installed. To remove it:"

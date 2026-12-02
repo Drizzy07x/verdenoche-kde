@@ -10,6 +10,7 @@ Requires `ksvgtopng` (KDE) and `magick` (ImageMagick) for the PNG output.
 """
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1132,6 +1133,114 @@ Inherits=breeze_cursors
     shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ---- Icon theme: Breeze with two-tone green folders --------------------------
+BREEZE_ICONS = "/usr/share/icons/breeze"
+FOLDER_SIZES = ("32", "48", "64", "96")
+FOLDER_TOP, FOLDER_BOTTOM, FOLDER_TAB = "#8acb3c", "#5e9f22", "#2c9a8e"
+ICON_THEMES = {"VerdeNoche": ("VerdeNoche", "breeze-dark"), "VerdeDia": ("VerdeDía", "breeze")}
+
+
+def _is_folder_icon(name):
+    return name.startswith("folder") or name in ("user-home.svg", "inode-directory.svg")
+
+
+def recolor_folder_svg(text):
+    """Accent body -> vertical green gradient, darkened back/tab -> teal."""
+    def fix(m):
+        tag = m.group(0)
+        if "ColorScheme-Accent" in tag:
+            tag = re.sub(r"fill:currentColor", "fill:url(#verde-folder)", tag)
+            tag = tag.replace('fill="currentColor"', 'fill="url(#verde-folder)"')
+            tag = tag.replace("ColorScheme-Accent", "VerdeFolder")
+        elif "class=" not in tag and not re.search(r"(?<![-\w])fill[:=]", tag):
+            # the darkened back of the folder (style or attribute form)
+            if re.search(r"fill-opacity:0?\.33", tag):
+                tag = re.sub(r"fill-opacity:0?\.33", f"fill:{FOLDER_TAB};fill-opacity:1", tag)
+            elif re.search(r'fill-opacity="0?\.33"', tag):
+                tag = re.sub(r'fill-opacity="0?\.33"', f'fill="{FOLDER_TAB}"', tag)
+        return tag
+    out = re.sub(r"<(path|rect|circle|ellipse|polygon)\b[^>]*>", fix, text, flags=re.S)
+    grad = (f'<defs><linearGradient id="verde-folder" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{FOLDER_TOP}"/><stop offset="1" stop-color="{FOLDER_BOTTOM}"/>'
+            f'</linearGradient></defs>')
+    return re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + grad, out, count=1, flags=re.S)
+
+
+def _index_sections(path):
+    """[dir] -> body lines of an icon theme index."""
+    secs, cur = {}, None
+    for line in open(path):
+        line = line.rstrip("\n")
+        m = re.match(r"\[(.+)\]$", line)
+        if m:
+            cur = m.group(1)
+            secs[cur] = []
+        elif cur and line and not line.startswith("#"):
+            secs[cur].append(line)
+    return secs
+
+
+def build_icons():
+    for theme, (label, parent) in ICON_THEMES.items():
+        base = f"icons/{theme}"
+        parent_dir = f"/usr/share/icons/{parent}"
+        sections = _index_sections(f"{parent_dir}/index.theme")
+        shutil.rmtree(os.path.join(ROOT, base), ignore_errors=True)
+        dirs = []
+        for ctx in ("places", "mimetypes"):
+            for size in sorted(os.listdir(os.path.join(parent_dir, ctx))):
+                big = size in FOLDER_SIZES
+                # big folders come from Breeze and get recolored; small ones are the
+                # monochrome Breeze(-Dark) icons, copied so they still win over the big ones
+                src = os.path.join(BREEZE_ICONS if big else parent_dir, ctx, size)
+                if not os.path.isdir(src) or f"{ctx}/{size}" not in sections:
+                    continue
+                done = set()
+                names = sorted(os.listdir(src))
+                for name in names:   # regular files first
+                    f = os.path.join(src, name)
+                    if os.path.islink(f) or not _is_folder_icon(name):
+                        continue
+                    text = open(f).read()
+                    if big:
+                        if "ColorScheme-Accent" not in text:
+                            continue
+                        text = recolor_folder_svg(text)
+                    write(f"{base}/{ctx}/{size}/{name}", text)
+                    done.add(name)
+                for name in names:   # then links (kept as links when the target is ours)
+                    f = os.path.join(src, name)
+                    if not (os.path.islink(f) and _is_folder_icon(name)) or not os.path.exists(f):
+                        continue
+                    target = os.readlink(f)
+                    dst = os.path.join(ROOT, base, ctx, size, name)
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    if "/" not in target and target in done:
+                        os.symlink(target, dst)
+                        done.add(name)
+                        continue
+                    text = open(os.path.realpath(f)).read()
+                    if big:
+                        if "ColorScheme-Accent" not in text:
+                            continue
+                        text = recolor_folder_svg(text)
+                    write(f"{base}/{ctx}/{size}/{name}", text)
+                    done.add(name)
+                if done:
+                    dirs.append(f"{ctx}/{size}")
+        plain = [d for d in dirs if "@" not in d]
+        scaled = [d for d in dirs if "@" in d]
+        idx = [f"[Icon Theme]\nName={label}\n"
+               f"Comment=Breeze icons with two-tone green folders\nInherits={parent},hicolor\n"
+               f"Example=folder\nFollowsColorScheme=true\nDisplayDepth=32\n"
+               f"Directories={','.join(plain)}\n"]
+        if scaled:
+            idx.append(f"ScaledDirectories={','.join(scaled)}\n")
+        for d in dirs:
+            idx.append(f"\n[{d}]\n" + "\n".join(sections[d]) + "\n")
+        write(f"{base}/index.theme", "".join(idx))
+
+
 def render(svg_rel, png_rel, w, h):
     if not shutil.which("ksvgtopng"):
         print("warning: ksvgtopng not found, skipping", png_rel)
@@ -1163,6 +1272,7 @@ def main():
            "look-and-feel/org.verdenoche.desktop/contents/splash/images/background.png", 1920, 1080)
     build_plymouth()
     build_kvantum()
+    build_icons()
     if "--no-cursors" not in sys.argv:
         build_cursors()
     print("done")

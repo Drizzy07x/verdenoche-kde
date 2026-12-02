@@ -26,6 +26,9 @@ copy wallpapers/Verde "$D/wallpapers/Verde"
 copy look-and-feel/org.verdenoche.desktop "$D/plasma/look-and-feel/org.verdenoche.desktop"
 copy look-and-feel/org.verdedia.desktop "$D/plasma/look-and-feel/org.verdedia.desktop"
 copy cursors/VerdeNoche-cursors "$D/icons/VerdeNoche-cursors"
+copy icons/VerdeNoche "$D/icons/VerdeNoche"
+copy icons/VerdeDia "$D/icons/VerdeDia"
+copy windowswitcher/verdenoche "$D/kwin/tabbox/verdenoche"
 # Some Plasma/libXcursor setups only look for cursor themes in ~/.icons
 mkdir -p "$HOME/.icons" && ln -sfn "$D/icons/VerdeNoche-cursors" "$HOME/.icons/VerdeNoche-cursors"
 if [[ -d kvantum/VerdeNoche ]]; then
@@ -34,6 +37,7 @@ fi
 # Clear SVG caches so Plasma and KWin pick up the new graphics
 rm -f "$CACHE"/plasma_theme_Verde*.kcache
 rm -rf "$CACHE"/ksvg-elements*
+rm -f "$CACHE"/icon-cache.kcache
 
 pair() {
     # Tell Plasma which themes are the light/dark pair, so the "Dark Mode" toggle
@@ -54,7 +58,14 @@ apply() { # global-theme-package  decoration
     # The "Verde" wallpaper switches between its light and dark images by itself
     plasma-apply-wallpaperimage "$D/wallpapers/Verde" || true
     plasma-apply-cursortheme VerdeNoche-cursors >/dev/null 2>&1 || true
+    switcher
     gtk_accent
+}
+
+switcher() {
+    # Alt+Tab: the VerdeNoche window switcher
+    kwriteconfig6 --file kwinrc --group TabBox --key LayoutName verdenoche
+    qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 }
 
 gtk_accent() {

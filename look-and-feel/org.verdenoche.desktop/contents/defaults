@@ -5,7 +5,7 @@ widgetStyle=Breeze
 ColorScheme=VerdeNoche
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=VerdeNoche
 
 [plasmarc][Theme]
 name=VerdeNoche
@@ -22,3 +22,6 @@ theme=__aurorae__svg__VerdeNoche
 
 [ksplashrc][KSplash]
 Theme=org.verdenoche.desktop
+
+[kwinrc][TabBox]
+LayoutName=verdenoche

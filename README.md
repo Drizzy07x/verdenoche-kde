@@ -16,6 +16,8 @@ accents of openSUSE. It comes in two variants, **VerdeNoche** (dark) and **Verde
 | Plasma theme | `desktoptheme/` | Own panel, popup, tooltip and task-indicator graphics with rounded corners and a thin green border; pill switches, sliders, radio buttons and a rounded green highlight for lists and menus; everything else falls back to Breeze |
 | Window decoration (Aurorae) | `aurorae/` | Green top edge on the active window, pixel-aligned 24 px buttons, red close button |
 | Wallpaper | `wallpapers/Verde` | One package with a light and a dark image; Plasma picks the right one |
+| Icons | `icons/` | Breeze icons with two-tone folders (green body, teal tab); everything else comes from Breeze / Breeze Dark |
+| Window switcher (Alt+Tab) | `windowswitcher/verdenoche` | Rounded cards with the app icon and title above the thumbnail; the selected window gets a green frame |
 | Cursors | `cursors/VerdeNoche-cursors` | Breeze cursors with a dark green body and green busy animation (SVG + Xcursor) |
 | Splash screen | `look-and-feel/org.verdenoche.desktop/contents/splash` | |
 | Login screen (SDDM, Qt 6) | `sddm/verdenoche` | |

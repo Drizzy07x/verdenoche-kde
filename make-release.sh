@@ -22,6 +22,8 @@ pack VerdeNoche-color-schemes -C color-schemes VerdeNoche.colors VerdeDia.colors
 pack VerdeNoche-konsole      -C konsole VerdeNoche.colorscheme VerdeDia.colorscheme
 pack Verde-wallpaper         -C wallpapers Verde
 pack VerdeNoche-cursors      -C cursors VerdeNoche-cursors
+pack VerdeNoche-icons        -C icons VerdeNoche VerdeDia
+pack VerdeNoche-switcher     -C windowswitcher verdenoche
 pack VerdeNoche-sddm         -C sddm verdenoche
 pack VerdeNoche-kvantum      -C kvantum VerdeNoche VerdeDia LICENSE
 pack VerdeNoche-plymouth     -C plymouth verdenoche
