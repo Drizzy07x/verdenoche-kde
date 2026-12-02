@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch the Plasma color scheme for VerdeNoche / VerdeDía
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+
+[Install]
+WantedBy=default.target

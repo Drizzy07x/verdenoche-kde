@@ -14,8 +14,10 @@
 - [x] Rounded tooltips with the green border
 - [x] Icon theme with two-tone green folders (based on Breeze)
 - [x] Own Alt+Tab window switcher
+- [x] Kvantum and Konsole follow the automatic day/night switch (verdenoche-sync service)
+- [x] Konsole uses the theme's profile by default
+- [x] Chrome and Firefox themes
 - [ ] Publish on the KDE Store (store.kde.org)
-- [ ] Kvantum: follow the automatic day/night switch
 
 ## Not planned
 

@@ -17,7 +17,7 @@ echo "Installing VerdeNoche into $D"
 mkdir -p "$D/color-schemes" "$D/konsole"
 for v in VerdeNoche VerdeDia; do
     cp "color-schemes/$v.colors" "$D/color-schemes/" && echo "  → $D/color-schemes/$v.colors"
-    cp "konsole/$v.colorscheme" "$D/konsole/" && echo "  → $D/konsole/$v.colorscheme"
+    cp "konsole/$v.colorscheme" "konsole/$v.profile" "$D/konsole/" && echo "  → $D/konsole/$v.colorscheme, $v.profile"
     copy "desktoptheme/$v" "$D/plasma/desktoptheme/$v"
     copy "aurorae/$v" "$D/aurorae/themes/$v"
     rm -rf "$D/wallpapers/$v"   # old per-variant wallpapers (now a single "Verde" package)
@@ -34,6 +34,17 @@ mkdir -p "$HOME/.icons" && ln -sfn "$D/icons/VerdeNoche-cursors" "$HOME/.icons/V
 if [[ -d kvantum/VerdeNoche ]]; then
     for v in VerdeNoche VerdeDia; do copy "kvantum/$v" "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/$v"; done
 fi
+# Konsole: use our profile unless the user already picked a default one
+if [[ -z "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ]]; then
+    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile VerdeNoche.profile
+fi
+# verdenoche-sync: Kvantum and Konsole follow the day/night switch
+mkdir -p "$HOME/.local/bin" "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+install -m 755 bin/verdenoche-sync "$HOME/.local/bin/verdenoche-sync" && echo "  → $HOME/.local/bin/verdenoche-sync"
+cp systemd/verdenoche-sync.path systemd/verdenoche-sync.service "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/"
+if systemctl --user daemon-reload 2>/dev/null; then
+    systemctl --user enable --now verdenoche-sync.path >/dev/null 2>&1 || true
+fi
 # Clear SVG caches so Plasma and KWin pick up the new graphics
 rm -f "$CACHE"/plasma_theme_Verde*.kcache
 rm -rf "$CACHE"/ksvg-elements*
@@ -49,6 +60,7 @@ pair() {
 apply() { # global-theme-package  decoration
     pair
     lookandfeeltool --apply "$1"
+    "$HOME/.local/bin/verdenoche-sync"
     # Switching to Breeze and back forces KWin to reload the Aurorae SVGs
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
     qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
@@ -104,7 +116,7 @@ case "${1:-}" in
         printf '[General]\ntheme=%s\n' "$variant" > "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/kvantum.kvconfig"
         kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
         echo "Kvantum enabled with $variant. Restart open apps to see it. Undo: ./install.sh --no-kvantum"
-        echo "Note: Kvantum does not follow the automatic day/night switch; run --kvantum again after switching."
+        echo "It follows the day/night switch automatically (new apps get the new variant)."
         ;;
     --no-kvantum)
         kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
@@ -126,5 +138,5 @@ case "${1:-}" in
     *)
         echo "Unknown option: $1" >&2; exit 1 ;;
 esac
-echo "Terminal: Konsole → Edit Profile → Appearance → VerdeNoche / VerdeDía."
+echo "Browsers: see browser/README.md for the Chrome and Firefox themes."
 echo "Login screen (needs root): ./install-sddm.sh   Boot splash (needs root): ./install-plymouth.sh"

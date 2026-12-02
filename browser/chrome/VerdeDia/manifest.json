@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "VerdeDía",
+  "version": "1.1",
+  "description": "VerdeDía: openSUSE green light theme, matching the KDE Plasma theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        227,
+        233,
+        227
+      ],
+      "frame_inactive": [
+        238,
+        242,
+        238
+      ],
+      "toolbar": [
+        252,
+        253,
+        252
+      ],
+      "toolbar_text": [
+        28,
+        33,
+        30
+      ],
+      "toolbar_button_icon": [
+        28,
+        33,
+        30
+      ],
+      "tab_text": [
+        28,
+        33,
+        30
+      ],
+      "tab_background_text": [
+        84,
+        94,
+        88
+      ],
+      "tab_background_text_inactive": [
+        84,
+        94,
+        88
+      ],
+      "bookmark_text": [
+        28,
+        33,
+        30
+      ],
+      "omnibox_background": [
+        236,
+        240,
+        236
+      ],
+      "omnibox_text": [
+        28,
+        33,
+        30
+      ],
+      "ntp_background": [
+        242,
+        245,
+        242
+      ],
+      "ntp_text": [
+        28,
+        33,
+        30
+      ],
+      "ntp_link": [
+        48,
+        104,
+        10
+      ],
+      "ntp_header": [
+        78,
+        154,
+        26
+      ]
+    }
+  }
+}

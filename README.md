@@ -23,7 +23,8 @@ accents of openSUSE. It comes in two variants, **VerdeNoche** (dark) and **Verde
 | Login screen (SDDM, Qt 6) | `sddm/verdenoche` | |
 | Boot splash (Plymouth) | `plymouth/verdenoche` | Uses the `two-step` module |
 | Kvantum theme (optional) | `kvantum/` | Rounder Qt controls, based on KvArc |
-| Konsole color schemes | `konsole/` | |
+| Konsole color schemes and profiles | `konsole/` | Konsole uses the matching profile and follows the day/night switch |
+| Browser themes | `browser/` | Chrome themes and a Firefox theme with both variants; see [browser/README.md](browser/README.md) |
 
 GTK apps: GTK 3 apps (Firefox, GIMP, LibreOffice…) follow the color scheme through
 Breeze-GTK; GTK 4 / libadwaita apps get a green accent color.
@@ -77,8 +78,9 @@ archives for the KDE Store into `dist/`.
 
 - In Plasma 6 the lock and logout screens belong to the Plasma shell, not to global
   themes, so they keep Breeze's layout (with this theme's colors).
-- Kvantum does not follow the automatic day/night switch; run `./install.sh --kvantum`
-  again after switching.
+- Kvantum and Konsole follow the day/night switch through a small user service
+  (`verdenoche-sync.path`). Konsole windows change right away; apps that use Kvantum
+  get the new variant the next time they start.
 - The panel corners are only visible with a floating panel.
 
 ## License

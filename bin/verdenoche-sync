@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Keeps Kvantum and Konsole in step with the Plasma color scheme, so they follow
+# the automatic day/night switch between VerdeDía and VerdeNoche.
+# Run by verdenoche-sync.path whenever ~/.config/kdeglobals changes.
+set -uo pipefail
+C="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in
+    VerdeNoche) theme=VerdeNoche profile=VerdeNoche ;;
+    VerdeDia)   theme=VerdeDia   profile="VerdeDía" ;;
+    *) exit 0 ;;   # another color scheme: leave everything alone
+esac
+
+# Kvantum: only touch it when one of our Kvantum themes is in use
+kv="$C/Kvantum/kvantum.kvconfig"
+if [[ -f "$kv" ]] && grep -qE '^theme=Verde(Noche|Dia)$' "$kv" && ! grep -qx "theme=$theme" "$kv"; then
+    sed -i -E "s/^theme=Verde(Noche|Dia)$/theme=$theme/" "$kv"
+fi
+
+# Konsole: switch the default profile and open sessions that use one of ours
+default=$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)
+if [[ "$default" == VerdeNoche.profile || "$default" == VerdeDia.profile ]]; then
+    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$theme.profile"
+fi
+command -v qdbus6 >/dev/null || exit 0
+for svc in $(qdbus6 2>/dev/null | grep -oE 'org\.kde\.konsole-[0-9]+'); do
+    for s in $(qdbus6 "$svc" 2>/dev/null | grep -oE '^/Sessions/[0-9]+$'); do
+        case "$(qdbus6 "$svc" "$s" org.kde.konsole.Session.profile 2>/dev/null)" in
+            VerdeNoche|VerdeDía) qdbus6 "$svc" "$s" org.kde.konsole.Session.setProfile "$profile" >/dev/null 2>&1 ;;
+        esac
+    done
+done
+exit 0

@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "VerdeNoche",
+  "version": "1.1",
+  "description": "VerdeNoche: openSUSE green dark theme, matching the KDE Plasma theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        22,
+        25,
+        23
+      ],
+      "frame_inactive": [
+        26,
+        29,
+        27
+      ],
+      "toolbar": [
+        34,
+        38,
+        35
+      ],
+      "toolbar_text": [
+        232,
+        236,
+        233
+      ],
+      "toolbar_button_icon": [
+        232,
+        236,
+        233
+      ],
+      "tab_text": [
+        232,
+        236,
+        233
+      ],
+      "tab_background_text": [
+        150,
+        160,
+        153
+      ],
+      "tab_background_text_inactive": [
+        150,
+        160,
+        153
+      ],
+      "bookmark_text": [
+        232,
+        236,
+        233
+      ],
+      "omnibox_background": [
+        18,
+        20,
+        19
+      ],
+      "omnibox_text": [
+        232,
+        236,
+        233
+      ],
+      "ntp_background": [
+        18,
+        20,
+        19
+      ],
+      "ntp_text": [
+        232,
+        236,
+        233
+      ],
+      "ntp_link": [
+        115,
+        186,
+        37
+      ],
+      "ntp_header": [
+        115,
+        186,
+        37
+      ]
+    }
+  }
+}

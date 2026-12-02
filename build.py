@@ -8,6 +8,7 @@ generates the logo, the SDDM/splash background and the cursor theme.
 Edit the palettes in THEMES and run:  python3 build.py && ./install.sh
 Requires `ksvgtopng` (KDE) and `magick` (ImageMagick) for the PNG output.
 """
+import json
 import math
 import os
 import re
@@ -1241,6 +1242,95 @@ def build_icons():
         write(f"{base}/index.theme", "".join(idx))
 
 
+# ---- Browser themes -----------------------------------------------------------
+def _rgb(c):
+    return [int(v) for v in c.split(",")]
+
+
+def _hex(c):
+    return "#%02x%02x%02x" % tuple(_rgb(c))
+
+
+def _mix(a, b, f):
+    """a + (b - a) * f for two "r,g,b" strings, as "r,g,b"."""
+    return ",".join(str(round(x + (y - x) * f)) for x, y in zip(_rgb(a), _rgb(b)))
+
+
+def browser_palette(t):
+    c = t["colors"]
+    accent = "115,186,37" if t["dark"] else "78,154,26"
+    return {
+        "frame": c["header"][0], "frame_inactive": c["header_inactive"][0],
+        "toolbar": c["window"][1] if t["dark"] else c["view"][0],
+        "field": c["view"][0] if t["dark"] else c["button"][0],
+        "ntp": c["view"][0] if t["dark"] else c["window"][0],
+        "fg": c["fg"], "fgi": c["fgi"], "accent": accent, "link": c["active"],
+        "popup": c["window"][0], "hover": _mix(c["window"][0], accent, 0.18),
+        "border": _mix(c["window"][0], c["fg"], 0.12),
+    }
+
+
+def chrome_theme(t):
+    b = browser_palette(t)
+    return json.dumps({
+        "manifest_version": 3,
+        "name": t["label"],
+        "version": "1.1",
+        "description": f"{t['label']}: openSUSE green {'dark' if t['dark'] else 'light'} theme, matching the KDE Plasma theme",
+        "theme": {"colors": {
+            "frame": _rgb(b["frame"]), "frame_inactive": _rgb(b["frame_inactive"]),
+            "toolbar": _rgb(b["toolbar"]), "toolbar_text": _rgb(b["fg"]),
+            "toolbar_button_icon": _rgb(b["fg"]),
+            "tab_text": _rgb(b["fg"]), "tab_background_text": _rgb(b["fgi"]),
+            "tab_background_text_inactive": _rgb(b["fgi"]),
+            "bookmark_text": _rgb(b["fg"]),
+            "omnibox_background": _rgb(b["field"]), "omnibox_text": _rgb(b["fg"]),
+            "ntp_background": _rgb(b["ntp"]), "ntp_text": _rgb(b["fg"]), "ntp_link": _rgb(b["link"]),
+            "ntp_header": _rgb(b["accent"]),
+        }},
+    }, indent=2, ensure_ascii=False) + "\n"
+
+
+def firefox_colors(t):
+    b = browser_palette(t)
+    h = {k: _hex(v) for k, v in b.items()}
+    return {
+        "frame": h["frame"], "frame_inactive": h["frame_inactive"],
+        "tab_background_text": h["fg"], "tab_text": h["fg"], "tab_selected": h["toolbar"],
+        "tab_line": h["accent"], "tab_loading": h["accent"],
+        "toolbar": h["toolbar"], "toolbar_text": h["fg"], "icons": h["fg"], "icons_attention": h["accent"],
+        "toolbar_field": h["field"], "toolbar_field_text": h["fg"],
+        "toolbar_field_focus": h["field"], "toolbar_field_text_focus": h["fg"],
+        "toolbar_field_border": h["border"], "toolbar_field_border_focus": h["accent"],
+        "toolbar_top_separator": h["frame"], "toolbar_bottom_separator": h["border"],
+        "toolbar_vertical_separator": h["border"],
+        "popup": h["popup"], "popup_text": h["fg"], "popup_border": h["border"],
+        "popup_highlight": h["hover"], "popup_highlight_text": h["fg"],
+        "sidebar": h["popup"], "sidebar_text": h["fg"], "sidebar_border": h["border"],
+        "sidebar_highlight": h["accent"], "sidebar_highlight_text": "#0e100f",
+        "ntp_background": h["ntp"], "ntp_text": h["fg"],
+        "button_background_hover": h["hover"], "button_background_active": _hex(_mix(b["popup"], b["accent"], 0.3)),
+        "focus_outline": h["accent"],
+    }
+
+
+def build_browsers():
+    dark, light = THEMES[0], THEMES[1]
+    for t in THEMES:
+        write(f"browser/chrome/{t['name']}/manifest.json", chrome_theme(t))
+    # Firefox: one theme; "dark_theme" is used when the system prefers a dark scheme
+    write("browser/firefox/verdenoche/manifest.json", json.dumps({
+        "manifest_version": 2,
+        "name": "VerdeNoche / VerdeDía",
+        "version": "1.1",
+        "description": "openSUSE green theme matching the VerdeNoche / VerdeDía KDE Plasma theme; follows the system light/dark setting",
+        "browser_specific_settings": {"gecko": {"id": "verdenoche@drizzy07x.github.io", "strict_min_version": "106.0"}},
+        "theme": {"colors": firefox_colors(light)},
+        "dark_theme": {"colors": firefox_colors(dark)},
+    }, indent=2, ensure_ascii=False) + "\n")
+
+
+
 def render(svg_rel, png_rel, w, h):
     if not shutil.which("ksvgtopng"):
         print("warning: ksvgtopng not found, skipping", png_rel)
@@ -1273,6 +1363,7 @@ def main():
     build_plymouth()
     build_kvantum()
     build_icons()
+    build_browsers()
     if "--no-cursors" not in sys.argv:
         build_cursors()
     print("done")
