@@ -3,7 +3,7 @@
 # Each Store category gets its own archive; verdenoche-kde-<version>.tar.gz has everything.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${1:-1.0}"
+VERSION="${1:-1.1}"
 OUT=dist
 rm -rf "$OUT" && mkdir -p "$OUT"
 

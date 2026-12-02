@@ -17,7 +17,9 @@
 - [x] Kvantum and Konsole follow the automatic day/night switch (verdenoche-sync service)
 - [x] Konsole uses the theme's profile by default
 - [x] Chrome and Firefox themes
-- [ ] Publish on the KDE Store (store.kde.org)
+- [x] New README screenshots
+- [x] Release 1.1 on GitHub with a changelog
+- [ ] Publish on the KDE Store (store.kde.org): archives and texts ready in `STORE.md`
 
 ## Not planned
 

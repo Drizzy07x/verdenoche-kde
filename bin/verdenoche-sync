@@ -4,6 +4,12 @@
 # Run by verdenoche-sync.path whenever ~/.config/kdeglobals changes.
 set -uo pipefail
 C="${XDG_CONFIG_HOME:-$HOME/.config}"
+# Global themes keep their colors in ~/.config/kdedefaults; Plasma sessions add it to
+# XDG_CONFIG_DIRS, but make sure it is there when run from elsewhere too
+case ":${XDG_CONFIG_DIRS:-}:" in
+    *":$C/kdedefaults:"*) ;;
+    *) export XDG_CONFIG_DIRS="$C/kdedefaults:${XDG_CONFIG_DIRS:-/etc/xdg}" ;;
+esac
 
 case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in
     VerdeNoche) theme=VerdeNoche profile=VerdeNoche ;;
@@ -17,7 +23,9 @@ if [[ -f "$kv" ]] && grep -qE '^theme=Verde(Noche|Dia)$' "$kv" && ! grep -qx "th
     sed -i -E "s/^theme=Verde(Noche|Dia)$/theme=$theme/" "$kv"
 fi
 
-# Konsole: switch the default profile and open sessions that use one of ours
+# Konsole: new windows follow the default profile. Open sessions can only be switched
+# when "Enable the security sensitive parts of the DBus API" is on in Konsole's settings;
+# otherwise Konsole refuses setProfile and they keep their colors until reopened.
 default=$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)
 if [[ "$default" == VerdeNoche.profile || "$default" == VerdeDia.profile ]]; then
     kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$theme.profile"

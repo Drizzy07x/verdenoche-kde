@@ -23,11 +23,22 @@ accents of openSUSE. It comes in two variants, **VerdeNoche** (dark) and **Verde
 | Login screen (SDDM, Qt 6) | `sddm/verdenoche` | |
 | Boot splash (Plymouth) | `plymouth/verdenoche` | Uses the `two-step` module |
 | Kvantum theme (optional) | `kvantum/` | Rounder Qt controls, based on KvArc |
-| Konsole color schemes and profiles | `konsole/` | Konsole uses the matching profile and follows the day/night switch |
+| Konsole color schemes and profiles | `konsole/` | Konsole uses the matching profile; new windows follow the day/night switch |
 | Browser themes | `browser/` | Chrome themes and a Firefox theme with both variants; see [browser/README.md](browser/README.md) |
 
 GTK apps: GTK 3 apps (Firefox, GIMP, LibreOffice…) follow the color scheme through
 Breeze-GTK; GTK 4 / libadwaita apps get a green accent color.
+
+Application menu:
+
+| VerdeNoche | VerdeDía |
+|---|---|
+| ![Menu, VerdeNoche](screenshots/menu-dark.png) | ![Menu, VerdeDía](screenshots/menu-light.png) |
+
+Window switcher (Alt+Tab):
+
+![Window switcher, VerdeNoche](screenshots/switcher-dark.png)
+![Window switcher, VerdeDía](screenshots/switcher-light.png)
 
 | Login | Splash | Boot |
 |---|---|---|
@@ -79,9 +90,17 @@ archives for the KDE Store into `dist/`.
 - In Plasma 6 the lock and logout screens belong to the Plasma shell, not to global
   themes, so they keep Breeze's layout (with this theme's colors).
 - Kvantum and Konsole follow the day/night switch through a small user service
-  (`verdenoche-sync.path`). Konsole windows change right away; apps that use Kvantum
-  get the new variant the next time they start.
+  (`verdenoche-sync.path`). New Konsole windows and newly started apps get the new
+  variant; windows that are already open keep theirs. Konsole can also switch open
+  windows if you turn on *Settings → Configure Konsole → General → Enable the security
+  sensitive parts of the DBus API* (it is off by default for a reason: it lets other
+  programs control your terminals).
 - The panel corners are only visible with a floating panel.
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md). Releases with ready-made archives are on the
+[Releases page](https://github.com/Drizzy07x/verdenoche-kde/releases).
 
 ## License
 

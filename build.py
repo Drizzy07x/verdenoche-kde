@@ -244,7 +244,7 @@ Name={t['label']}
 Comment={'Dark' if t['dark'] else 'Light'} window decoration with a green accent
 X-KDE-PluginInfo-Author=Drizzy_07
 X-KDE-PluginInfo-Name={t['name']}
-X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-Version=1.1
 X-KDE-PluginInfo-License=GPL-2.0-or-later
 X-KDE-PluginInfo-EnabledByDefault=true
 """)
