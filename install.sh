@@ -35,7 +35,15 @@ fi
 rm -f "$CACHE"/plasma_theme_Verde*.kcache
 rm -rf "$CACHE"/ksvg-elements*
 
-apply() { # global-theme-package  decoration  gnome-color-scheme
+pair() {
+    # Tell Plasma which themes are the light/dark pair, so the "Dark Mode" toggle
+    # in Brightness & Color switches between VerdeDía and VerdeNoche (not Breeze)
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultLightLookAndFeel org.verdedia.desktop
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel org.verdenoche.desktop
+}
+
+apply() { # global-theme-package  decoration
+    pair
     lookandfeeltool --apply "$1"
     # Switching to Breeze and back forces KWin to reload the Aurorae SVGs
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
@@ -68,8 +76,7 @@ case "${1:-}" in
         ;;
     --auto)
         echo "Enabling automatic switching: VerdeDía by day, VerdeNoche by night…"
-        kwriteconfig6 --file kdeglobals --group KDE --key DefaultLightLookAndFeel org.verdedia.desktop
-        kwriteconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel org.verdenoche.desktop
+        pair
         kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel --type bool true
         qdbus6 org.kde.kded6 /kded org.kde.kded6.loadModule lookandfeelautoswitcher >/dev/null 2>&1 || true
         qdbus6 org.kde.kded6 /kded org.kde.kded6.reconfigure >/dev/null 2>&1 || true

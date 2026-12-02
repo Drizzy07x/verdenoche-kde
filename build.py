@@ -519,19 +519,19 @@ def tasks_svg():
     c = 6   # corners (background radius)
     E = 24
     states = {
-        # state: (class, background opacity, bar opacity, bar thickness)
-        "normal": ("ColorScheme-Text", 0, 0.35, 2),
-        "minimized": ("ColorScheme-Text", 0, 0.18, 2),
-        "hover": ("ColorScheme-ButtonHover", 0.18, 0.85, 3),
-        "focus": ("ColorScheme-ButtonFocus", 0.22, 1, 3),
-        "attention": ("ColorScheme-NeutralText", 0.22, 1, 3),
-        "progress": ("ColorScheme-PositiveText", 0.22, 1, 3),
+        # state: (background class, bg opacity, pill class, pill opacity, pill length 0-1, thickness)
+        "normal": ("ColorScheme-Text", 0.07, "ColorScheme-ButtonFocus", 0.9, 0.35, 3),
+        "minimized": ("ColorScheme-Text", 0.03, "ColorScheme-Text", 0.45, 0.25, 3),
+        "hover": ("ColorScheme-ButtonHover", 0.2, "ColorScheme-ButtonFocus", 1, 0.5, 3),
+        "focus": ("ColorScheme-ButtonFocus", 0.24, "ColorScheme-ButtonFocus", 1, 0.7, 3),
+        "attention": ("ColorScheme-NeutralText", 0.24, "ColorScheme-NeutralText", 1, 0.7, 3),
+        "progress": ("ColorScheme-PositiveText", 0.24, "ColorScheme-PositiveText", 1, 0.7, 3),
     }
-    # the bar sits on the side away from the screen edge
-    locations = {"": "top", "north-": "bottom", "west-": "right", "east-": "left"}
+    # the pill sits on the screen-edge side, away from the panel's accent border
+    locations = {"": "bottom", "north-": "top", "west-": "left", "east-": "right"}
     out = []
     W = 2 * c + E + 6
-    for row, (st, (cls, bg_op, ln_op, t)) in enumerate(states.items()):
+    for row, (st, (cls, bg_op, pcls, ln_op, frac, t)) in enumerate(states.items()):
         for col, (loc, side) in enumerate(locations.items()):
             ox, oy = col * W, row * W
             pre = f"{loc}{st}-"
@@ -549,10 +549,13 @@ def tasks_svg():
                     body = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" class="{cls}" fill="currentColor" opacity="{bg_op}"/>'
                             if bg_op else "")
                     if n == side:
-                        lx, ly, lw, lh = {"top": (x, y, w, t), "bottom": (x, y + h - t, w, t),
-                                          "left": (x, y, t, h), "right": (x + w - t, y, t, h)}[n]
+                        # short centered pill; the border is stretched, so it keeps its share of the width
+                        L = round(E * frac)
+                        off = (E - L) / 2
+                        lx, ly, lw, lh = {"top": (x + off, y + 1, L, t), "bottom": (x + off, y + h - t - 1, L, t),
+                                          "left": (x + 1, y + off, t, L), "right": (x + w - t - 1, y + off, t, L)}[n]
                         body += (f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="{t / 2}" '
-                                 f'class="{cls}" fill="currentColor" opacity="{ln_op}"/>')
+                                 f'class="{pcls}" fill="currentColor" opacity="{ln_op}"/>')
                 out.append(_el(pre + n, body, x, y, w, h))
     # task content margins
     hy = len(states) * W
