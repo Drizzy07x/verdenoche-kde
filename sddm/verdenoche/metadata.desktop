@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=VerdeNoche
+Description=Dark login screen with a green accent
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/Drizzy07x/verdenoche-kde
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Theme-Id=verdenoche
+Theme-API=2.0
+QtVersion=6

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Drizzy_07"
+            }
+        ],
+        "Category": "",
+        "Description": "Dark Plasma theme with openSUSE-inspired green accents",
+        "Id": "VerdeNoche",
+        "License": "GPL-2.0-or-later",
+        "Name": "VerdeNoche",
+        "Version": "1.0",
+        "Description[es]": "Tema oscuro de Plasma con acentos verdes inspirados en openSUSE",
+        "Website": "https://github.com/Drizzy07x/verdenoche-kde"
+    },
+    "X-Plasma-API": "5.0"
+}

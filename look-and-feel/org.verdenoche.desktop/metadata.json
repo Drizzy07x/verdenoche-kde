@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Drizzy_07"
+            }
+        ],
+        "Category": "",
+        "Description": "Dark global theme with openSUSE-inspired green accents",
+        "Id": "org.verdenoche.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "VerdeNoche",
+        "Version": "1.0",
+        "Description[es]": "Tema global oscuro con acentos verdes inspirados en openSUSE",
+        "Website": "https://github.com/Drizzy07x/verdenoche-kde"
+    },
+    "X-Plasma-APIVersion": "2"
+}

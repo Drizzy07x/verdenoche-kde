@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Drizzy_07"
+            }
+        ],
+        "Id": "Verde",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Verde (day & night)",
+        "Name[es]": "Verde (día y noche)",
+        "Website": "https://github.com/Drizzy07x/verdenoche-kde"
+    }
+}

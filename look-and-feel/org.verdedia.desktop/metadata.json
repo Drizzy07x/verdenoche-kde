@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Drizzy_07"
+            }
+        ],
+        "Category": "",
+        "Description": "Light global theme with openSUSE-inspired green accents",
+        "Id": "org.verdedia.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "VerdeDía",
+        "Version": "1.0",
+        "Description[es]": "Tema global claro con acentos verdes inspirados en openSUSE",
+        "Website": "https://github.com/Drizzy07x/verdenoche-kde"
+    },
+    "X-Plasma-APIVersion": "2"
+}
