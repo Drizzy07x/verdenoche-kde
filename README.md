@@ -13,7 +13,7 @@ accents of openSUSE. It comes in two variants, **VerdeNoche** (dark) and **Verde
 |---|---|---|
 | Global themes | `look-and-feel/` | `org.verdenoche.desktop` and `org.verdedia.desktop` |
 | Color schemes | `color-schemes/` | Text contrast ≥ 4.5:1 in both variants |
-| Plasma theme | `desktoptheme/` | Own panel, popup and task-indicator graphics with rounded corners, a thin green border and translucent variants; everything else falls back to Breeze |
+| Plasma theme | `desktoptheme/` | Own panel, popup, tooltip and task-indicator graphics with rounded corners and a thin green border; pill switches, sliders, radio buttons and a rounded green highlight for lists and menus; everything else falls back to Breeze |
 | Window decoration (Aurorae) | `aurorae/` | Green top edge on the active window, pixel-aligned 24 px buttons, red close button |
 | Wallpaper | `wallpapers/Verde` | One package with a light and a dark image; Plasma picks the right one |
 | Cursors | `cursors/VerdeNoche-cursors` | Breeze cursors with a dark green body and green busy animation (SVG + Xcursor) |

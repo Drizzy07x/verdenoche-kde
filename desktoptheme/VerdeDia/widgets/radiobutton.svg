@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="20" viewBox="0 0 140 20">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Text { color:#232629; }
+.ColorScheme-Background { color:#eff0f1; }
+.ColorScheme-Highlight { color:#3daee9; }
+.ColorScheme-ButtonFocus { color:#3daee9; }
+.ColorScheme-ButtonHover { color:#93cee9; }
+.ColorScheme-PositiveText { color:#27ae60; }
+.ColorScheme-NeutralText { color:#f67400; }
+</style></defs>
+<g id="normal"><rect x="0" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(0,0)"><circle cx="8" cy="8" r="7.5" class="ColorScheme-Background" fill="currentColor" opacity="1"/><circle cx="8" cy="8" r="7" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1" opacity="0.45"/></g></g>
+<g id="checked"><rect x="20" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(20,0)"><circle cx="8" cy="8" r="8" class="ColorScheme-ButtonFocus" fill="currentColor" opacity="1"/></g></g>
+<g id="symbol"><rect x="40" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(40,0)"><circle cx="8" cy="8" r="3" class="ColorScheme-Background" fill="currentColor" opacity="1"/></g></g>
+<g id="hover"><rect x="60" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(60,0)"><circle cx="8" cy="8" r="7.25" fill="none" class="ColorScheme-ButtonFocus" stroke="currentColor" stroke-width="1.5" opacity="1"/></g></g>
+<g id="focus"><rect x="80" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(80,0)"><circle cx="8" cy="8" r="7.25" fill="none" class="ColorScheme-ButtonFocus" stroke="currentColor" stroke-width="1.5" opacity="1"/></g></g>
+<g id="shadow"><rect x="100" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><g transform="translate(100,0)"><circle cx="8" cy="8.5" r="8" class="ColorScheme-Background" fill="currentColor" opacity="0.0"/></g></g>
+<circle id="hint-size" cx="128" cy="8" r="8" fill="#ff00ff"/>
+</svg>

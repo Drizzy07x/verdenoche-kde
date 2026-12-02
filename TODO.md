@@ -9,6 +9,9 @@
 - [x] Cursor theme with a dark green body and green accents
 - [x] Kvantum theme for rounder Qt controls (optional)
 - [x] Plymouth boot splash
+- [x] Own Plasma controls: pill switches, thin sliders with a round handle, radio buttons and check marks
+- [x] Rounded green highlight for list and menu items (Kickoff, tray, clipboard)
+- [x] Rounded tooltips with the green border
 - [ ] Publish on the KDE Store (store.kde.org)
 - [ ] Kvantum: follow the automatic day/night switch
 

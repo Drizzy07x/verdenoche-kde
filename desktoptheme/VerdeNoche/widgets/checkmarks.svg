@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="32" viewBox="0 0 16 32">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Text { color:#232629; }
+.ColorScheme-Background { color:#eff0f1; }
+.ColorScheme-Highlight { color:#3daee9; }
+.ColorScheme-ButtonFocus { color:#3daee9; }
+.ColorScheme-ButtonHover { color:#93cee9; }
+.ColorScheme-PositiveText { color:#27ae60; }
+.ColorScheme-NeutralText { color:#f67400; }
+</style></defs>
+<g id="checkbox"><rect x="0" y="0" width="16" height="16" fill="#000" fill-opacity="0"/><path d="M4,8.5 L7,11.5 L12.5,5" fill="none" class="ColorScheme-ButtonFocus" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="radiobutton"><rect x="0" y="16" width="16" height="16" fill="#000" fill-opacity="0"/><circle cx="8" cy="24" r="3.5" class="ColorScheme-ButtonFocus" fill="currentColor" opacity="1"/></g>
+</svg>

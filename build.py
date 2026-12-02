@@ -577,6 +577,166 @@ def tasks_svg():
             f'<defs>{STYLE}</defs>\n' + "\n".join(out) + "\n</svg>\n")
 
 
+# ---- Plasma controls: switch, slider, radio button, check marks ------------
+def _svg(w, h, body, defs=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n'
+            f'<defs>{STYLE}{defs}</defs>\n' + "\n".join(body) + "\n</svg>\n")
+
+
+def _fill(cls, op):
+    return f'class="{cls}" fill="currentColor" opacity="{op}"'
+
+
+def round_frame(prefix, ox, oy, r, E, fill, border=None, pieces=None):
+    """Rounded-rectangle FrameSvg pieces. fill/border: (class, opacity) or None.
+    pieces: subset of piece names (e.g. left/center/right for a pill)."""
+    pre = f"{prefix}-" if prefix else ""
+    pos = {"topleft": (ox, oy), "top": (ox + r, oy), "topright": (ox + r + E, oy),
+           "left": (ox, oy + r), "center": (ox + r, oy + r), "right": (ox + r + E, oy + r),
+           "bottomleft": (ox, oy + r + E), "bottom": (ox + r, oy + r + E),
+           "bottomright": (ox + r + E, oy + r + E)}
+    out = []
+    for n, (x, y) in pos.items():
+        if pieces and n not in pieces:
+            continue
+        body = ""
+        if n in CORNERS:
+            w = h = r
+            b, ring = _corner_paths(n, x, y, r)
+            if fill:
+                body += f'<path d="{b}" {_fill(*fill)}/>'
+            if border:
+                body += f'<path d="{ring}" {_fill(*border)}/>'
+        else:
+            w, h = (E, E) if n == "center" else ((E, r) if n in ("top", "bottom") else (r, E))
+            if fill:
+                body += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {_fill(*fill)}/>'
+            if border and n != "center":
+                lx, ly, lw, lh = {"top": (x, y, w, 1), "bottom": (x, y + h - 1, w, 1),
+                                  "left": (x, y, 1, h), "right": (x + w - 1, y, 1, h)}[n]
+                body += f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" {_fill(*border)}/>'
+        out.append(_el(pre + n, body, x, y, w, h))
+    return out
+
+
+def _pill(prefix, ox, oy, h, E, fill, border=None):
+    """Horizontal pill (left cap, center, right cap) of height h."""
+    r = h / 2
+    pre = f"{prefix}-"
+    out = []
+    for n, x in (("left", ox), ("center", ox + r), ("right", ox + r + E)):
+        body = ""
+        if n == "center":
+            body += f'<rect x="{x}" y="{oy}" width="{E}" height="{h}" {_fill(*fill)}/>'
+            if border:
+                body += (f'<rect x="{x}" y="{oy}" width="{E}" height="1" {_fill(*border)}/>'
+                         f'<rect x="{x}" y="{oy + h - 1}" width="{E}" height="1" {_fill(*border)}/>')
+            out.append(_el(pre + n, body, x, oy, E, h))
+            continue
+        cx = x + r if n == "left" else x
+        a0, a1 = (90, 270) if n == "left" else (-90, 90)
+        outer = _arc(cx, oy + r, r, a0, a1, 24)
+        body += f'<path d="{_poly(outer)}" {_fill(*fill)}/>'
+        if border:
+            inner = _arc(cx, oy + r, r - 1, a1, a0, 24)
+            body += f'<path d="{_poly(outer + inner)}" {_fill(*border)}/>'
+        out.append(_el(pre + n, body, x, oy, r, h))
+    return out
+
+
+def _circle(cx, cy, rad, cls, op=1, stroke=None):
+    if stroke:
+        return (f'<circle cx="{cx}" cy="{cy}" r="{rad}" fill="none" class="{cls}" stroke="currentColor" '
+                f'stroke-width="{stroke}" opacity="{op}"/>')
+    return f'<circle cx="{cx}" cy="{cy}" r="{rad}" {_fill(cls, op)}/>'
+
+
+ACCENT = "ColorScheme-ButtonFocus"
+
+
+def switch_svg():
+    """Pill switch: 40×20 track, round knob that sits inside the track."""
+    H, E = 20, 4
+    out = _pill("inactive", 0, 0, H, E, ("ColorScheme-Text", 0.16), ("ColorScheme-Text", 0.22))
+    out += _pill("active", 0, 30, H, E, (ACCENT, 1))
+    out.append('<rect id="hint-stretch-borders" x="40" y="0" width="1" height="1" fill="#ff00ff"/>')
+    out.append(_hint("hint-bar-size", 0, 60, 40, H))
+    # knob element 22×20 so its center lines up with the track's end caps
+    KW = 22
+    knobs = {
+        "handle": _circle(11, 10, 7, "ColorScheme-Text", 0.9),
+        "handle-active": _circle(11, 10, 7, "ColorScheme-Background"),
+        "handle-hover": _circle(11, 10, 7.5, "ColorScheme-Text") ,
+        "handle-pressed": _circle(11, 10, 8, "ColorScheme-Text", 0.75),
+        "handle-focus": _circle(11, 10, 9.25, ACCENT, 0.9, stroke=1.5),
+        "handle-shadow": _circle(11, 10.5, 8, "ColorScheme-Background", 0.0),
+    }
+    for i, (n, c) in enumerate(knobs.items()):
+        x = 50 + i * 26
+        out.append(_el(n, f'<g transform="translate({x},0)">{c}</g>', x, 0, KW, H))
+    return _svg(50 + len(knobs) * 26, 90, out)
+
+
+def slider_svg():
+    """Thin rounded groove with a green fill and a round green handle."""
+    r, E = 2, 8
+    out = round_frame("groove", 0, 0, r, E, ("ColorScheme-Text", 0.2))
+    out += round_frame("groove-highlight", 20, 0, r, E, (ACCENT, 1))
+    D = 20
+    handles = {
+        "slider-handle": _circle(10, 10, 7, ACCENT) + _circle(10, 10, 2.5, "ColorScheme-Background"),
+        "slider-hover": _circle(10, 10, 9.5, ACCENT, 0.28),
+        "slider-focus": _circle(10, 10, 8.75, ACCENT, 0.9, stroke=1.5),
+        "slider-shadow": _circle(10, 10.5, 7.5, "ColorScheme-Background", 0.0),
+    }
+    for row, ori in enumerate(("horizontal", "vertical")):
+        for i, (n, c) in enumerate(handles.items()):
+            x, y = 50 + i * 24, row * 24
+            out.append(_el(f"{ori}-{n}", f'<g transform="translate({x},{y})">{c}</g>', x, y, D, D))
+    out.append(f'<circle id="hint-handle-size" cx="{50 + 4 * 24 + 10}" cy="10" r="10" fill="#ff00ff"/>')
+    return _svg(50 + 5 * 24, 50, out)
+
+
+def radiobutton_svg():
+    S = 16
+    items = {
+        "normal": _circle(8, 8, 7.5, "ColorScheme-Background") + _circle(8, 8, 7, "ColorScheme-Text", 0.45, stroke=1),
+        "checked": _circle(8, 8, 8, ACCENT),
+        "symbol": _circle(8, 8, 3, "ColorScheme-Background"),
+        "hover": _circle(8, 8, 7.25, ACCENT, 1, stroke=1.5),
+        "focus": _circle(8, 8, 7.25, ACCENT, 1, stroke=1.5),
+        "shadow": _circle(8, 8.5, 8, "ColorScheme-Background", 0.0),
+    }
+    out = []
+    for i, (n, c) in enumerate(items.items()):
+        x = i * 20
+        out.append(_el(n, f'<g transform="translate({x},0)">{c}</g>', x, 0, S, S))
+    out.append(f'<circle id="hint-size" cx="{len(items) * 20 + 8}" cy="8" r="8" fill="#ff00ff"/>')
+    return _svg(len(items) * 20 + 20, 20, out)
+
+
+def checkmarks_svg():
+    """Check mark drawn in the accent color (over the button frame) and a radio dot."""
+    check = (f'<path d="M4,8.5 L7,11.5 L12.5,5" fill="none" class="{ACCENT}" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    dot = f'<circle cx="8" cy="24" r="3.5" {_fill(ACCENT, 1)}/>'
+    return _svg(16, 32, [_el("checkbox", check, 0, 0, 16, 16), _el("radiobutton", dot, 0, 16, 16, 16)])
+
+
+def viewitem_svg():
+    """Highlight for list and menu items (Kickoff, tray, clipboard…)."""
+    r, E = 6, 16
+    W = 2 * r + E + 6
+    states = {"normal": (0.14, 0.0), "hover": (0.16, 0.45),
+              "selected": (0.26, 0.6), "selected+hover": (0.32, 0.75)}
+    out = []
+    for i, (n, (f_op, b_op)) in enumerate(states.items()):
+        out += round_frame(n, i * W, 0, r, E, (ACCENT, f_op), (ACCENT, b_op) if b_op else None)
+    out.append(f'<rect id="hint-stretch-borders" x="{4 * W}" y="0" width="1" height="1" fill="#ff00ff"/>')
+    return _svg(4 * W + 4, W, out)
+
+
+
 def build_plasma(t):
     base = f"desktoptheme/{t['name']}"
     panel = dict(R=8, border_cls="ColorScheme-Highlight", border_op=0.45, margin=4, thick=True)
@@ -589,6 +749,15 @@ def build_plasma(t):
     write(f"{base}/dialogs/background.svg", frame_svg(bg_op=0.98, **dialog))
     write(f"{base}/translucent/dialogs/background.svg", frame_svg(bg_op=0.86, **dialog))
     write(f"{base}/widgets/tasks.svg", tasks_svg())
+    # tooltips: same shape as popups, slightly smaller corners
+    tooltip = dict(R=8, border_cls="ColorScheme-Highlight", border_op=0.4, margin=6, shadow=8, shadow_op=0.24)
+    write(f"{base}/widgets/tooltip.svg", frame_svg(bg_op=0.98, **tooltip))
+    write(f"{base}/solid/widgets/tooltip.svg", frame_svg(bg_op=1, **tooltip))
+    write(f"{base}/widgets/switch.svg", switch_svg())
+    write(f"{base}/widgets/slider.svg", slider_svg())
+    write(f"{base}/widgets/radiobutton.svg", radiobutton_svg())
+    write(f"{base}/widgets/checkmarks.svg", checkmarks_svg())
+    write(f"{base}/widgets/viewitem.svg", viewitem_svg())
 
 
 # ---- Logo (leaf inside a hexagon) --------------------------------------------
